@@ -3,7 +3,7 @@ import { fileURLToPath } from 'url';
 import express from 'express';
 import inventoryRouter from './inventory.js';
 import searchRouter from './search.js';
-import { sendError } from './http.js';
+import { methodNotAllowed, sendError } from './http.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, '..', 'public');
@@ -15,12 +15,11 @@ export default function createApp({ photosDir }) {
   app.locals.photosDir = photosDir;
 
   // HTML-форми віддаються як окремі файли
-  app.get('/RegisterForm.html', (req, res) => {
-    res.sendFile('RegisterForm.html', { root: publicDir });
-  });
-  app.get('/SearchForm.html', (req, res) => {
-    res.sendFile('SearchForm.html', { root: publicDir });
-  });
+  for (const form of ['RegisterForm.html', 'SearchForm.html']) {
+    app.route(`/${form}`)
+      .get((req, res) => res.sendFile(form, { root: publicDir }))
+      .all(methodNotAllowed('GET, HEAD'));
+  }
 
   app.use('/inventory', inventoryRouter);
   app.use('/search', searchRouter);

@@ -1,6 +1,6 @@
 import express from 'express';
 import db from './db.js';
-import { allowHtml, requireContentType, sendError, wantsHtml } from './http.js';
+import { allowHtml, methodNotAllowed, requireContentType, sendError, wantsHtml } from './http.js';
 import { ITEM_COLUMNS, formatItem, parseId } from './utils.js';
 import { itemPage } from './views.js';
 
@@ -37,6 +37,7 @@ router.route('/')
       }
       res.json(item);
     }
-  );
+  )
+  .all(methodNotAllowed('POST'));
 
 export default router;

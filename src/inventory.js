@@ -1,7 +1,7 @@
 import path from 'path';
 import express from 'express';
 import db from './db.js';
-import { allowHtml, requireContentType, sendError, wantsHtml } from './http.js';
+import { allowHtml, methodNotAllowed, requireContentType, sendError, wantsHtml } from './http.js';
 import { detectImageType, removePhoto, savePhoto, uploadPhoto } from './photos.js';
 import {
   ITEM_COLUMNS,
@@ -84,7 +84,8 @@ router.route('/')
       return res.type('html').send(itemPage('Річ зареєстровано', item));
     }
     res.json(item);
-  });
+  })
+  .all(methodNotAllowed('GET, HEAD, POST'));
 
 router.route('/:id')
   // Інформація про одну річ
@@ -145,7 +146,8 @@ router.route('/:id')
     }
     await removePhoto(req.app.locals.photosDir, row.photo_filename);
     res.status(204).end();
-  });
+  })
+  .all(methodNotAllowed('GET, HEAD, PATCH, DELETE'));
 
 router.route('/:id/photo')
   // Саме фото: правильний Content-Type та inline, щоб браузер показав зображення
@@ -215,6 +217,7 @@ router.route('/:id/photo')
       return res.status(204).end();
     }
     res.status(201).location(`/inventory/${req.itemId}/photo`).end();
-  });
+  })
+  .all(methodNotAllowed('GET, HEAD, PUT'));
 
 export default router;
