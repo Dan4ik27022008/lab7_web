@@ -4,6 +4,126 @@
 ідентифікатор, назву (обов'язково), опис і фото. Дані зберігаються в PostgreSQL, фото — файлами
 в директорії, яку передають серверу аргументом командного рядка.
 
+## Вимоги
+
+- [Docker Desktop](https://www.docker.com/) з Docker Compose v2
+- Git
+- *(необов'язково)* Node.js 22+ і npm — для запуску без Docker; Postman — для колекції запитів; Google Chrome — для відлагодження
+
+## Запуск з нуля
+
+1. Склонуйте репозиторій:
+   ```bash
+   git clone https://github.com/Dan4ik27022008/lab7_web.git
+   cd lab7_web
+   ```
+2. Створіть файл `.env` за зразком і задайте свій пароль до бази в `POSTGRES_PASSWORD`:
+   ```bash
+   cp .env.sample .env
+   ```
+3. Зберіть образ і запустіть сервер та базу однією командою:
+   ```bash
+   docker compose up --build
+   ```
+   Під час першого запуску PostgreSQL виконає `db/init.sql` і створить таблицю `items`.
+4. Відкрийте в браузері:
+   - форма реєстрації — <http://localhost:3000/RegisterForm.html>
+   - форма пошуку — <http://localhost:3000/SearchForm.html>
+   - перелік речей — <http://localhost:3000/inventory>
+   - Swagger UI — <http://localhost:3000/docs>
+
+Зупинка: `docker compose down` (дані й фото зберігаються в іменованих томах `pgdata` і `photos`).
+Повне очищення разом з даними: `docker compose down --volumes`.
+
+## Змінні середовища (`.env`)
+
+| Змінна | Призначення | Приклад у `.env.sample` |
+| :--- | :--- | :--- |
+| `HOST` | адреса, яку слухає сервер (аргумент `--host`) | `0.0.0.0` |
+| `PORT` | порт сервера (аргумент `--port`) і опублікований порт контейнера | `3000` |
+| `PHOTOS_DIR` | директорія для фото в контейнері (аргумент `--dir`), сюди змонтовано том `photos` | `/data/photos` |
+| `DEBUG_PORT` | порт інспектора Node.js на хості (лише `127.0.0.1`) | `9229` |
+| `POSTGRES_HOST` | ім'я сервісу бази в мережі Compose | `db` |
+| `POSTGRES_PORT` | порт PostgreSQL усередині мережі | `5432` |
+| `POSTGRES_DB` | назва бази даних | `inventory` |
+| `POSTGRES_USER` | користувач бази даних | `inventory_user` |
+| `POSTGRES_PASSWORD` | пароль користувача бази | `change_me` |
+
+## Аргументи командного рядка
+
+```text
+node main.js --host <address> --port <number> --dir <path>
+
+  -h, --host <address>  адреса, на якій працює сервер
+  -p, --port <number>   порт сервера
+  -d, --dir <path>      шлях до директорії для файлів фото
+  --help                вивести довідку
+```
+
+Усі три параметри обов'язкові. Директорію для фото сервер створює під час запуску, якщо її немає.
+У контейнері значення беруться з `.env`: Compose підставляє `${HOST}`, `${PORT}`, `${PHOTOS_DIR}` у `command`.
+
+## Середовище розробки
+
+- **Автоматичний перезапуск.** Сервер у контейнері запускається командою `npm run dev`, тобто через
+  `nodemon` (лише `devDependencies`). Код проєкту прив'язаний до контейнера томом `.:/app`, тому зміна
+  файлу на диску одразу видна в контейнері. На Windows події файлової системи не доходять до контейнера,
+  тому в `nodemon.json` увімкнено опитування (`legacyWatch`).
+- **Відлагодження.** Node.js запускається з `--inspect=0.0.0.0:9229`; порт опубліковано лише на
+  `127.0.0.1:9229`. У Chrome відкрийте `chrome://inspect` → *Open dedicated DevTools for Node*
+  (або *Configure…* → `localhost:9229`), відкрийте файл у вкладці *Sources* і поставте точку зупинки.
+- **Журнал контейнера:** `docker compose logs -f app`.
+- Після зміни `package.json` перезберіть образ: `docker compose up --build -V`
+  (`-V` створює новий анонімний том для `node_modules`).
+
+## Тестування в Postman
+
+Колекція — у файлі [`collection.json`](collection.json) (імпорт: *Import* → файл).
+Адреса сервера задана один раз змінною колекції `baseUrl`. Файли для завантаження лежать у `test-data/`:
+у Postman (*Settings → General → Working directory*) вкажіть корінь репозиторію.
+Для кожної операції є успішні та помилкові запити з тестами коду стану. Папку
+«Ручна перевірка — 500» запускайте окремо після `docker compose stop db`.
+
+Запуск без інтерфейсу Postman:
+
+```bash
+npx newman run collection.json --working-dir .
+```
+
+## Структура проєкту
+
+```text
+lab7_web/
+├── db/
+│   └── init.sql          # створення таблиці items з обмеженнями
+├── public/
+│   ├── RegisterForm.html # форма реєстрації (multipart/form-data)
+│   └── SearchForm.html   # форма пошуку (application/x-www-form-urlencoded)
+├── src/
+│   ├── app.js            # збирання Express-застосунку: форми, маршрути, Swagger, обробка помилок
+│   ├── db.js             # підключення до PostgreSQL (pg-promise)
+│   ├── http.js           # спільні відповіді: помилки, 405 + Allow, перевірка Content-Type
+│   ├── inventory.js      # маршрути /inventory, /inventory/{id}, /inventory/{id}/photo
+│   ├── photos.js         # multer, перевірка сигнатури зображення, запис і видалення файлів
+│   ├── search.js         # маршрут /search
+│   ├── utils.js          # перевірка id і полів, формування JSON речі
+│   └── views.js          # HTML-сторінки з результатом для браузера
+├── test-data/            # файли для колекції Postman
+├── .dockerignore
+├── .env.sample           # зразок .env з несправжніми значеннями
+├── .gitattributes
+├── .gitignore
+├── collection.json       # колекція Postman
+├── compose.yaml          # сервіси app і db, томи pgdata і photos
+├── Dockerfile
+├── main.js               # точка входу: commander, директорія фото, запуск сервера
+├── nodemon.json          # налаштування автоматичного перезапуску
+├── openapi.yaml          # специфікація OpenAPI 3.0.3 для Swagger UI
+├── package.json
+├── package-lock.json
+└── README.md
+```
+
 ## Таблиця API
 
 Базова адреса: `http://localhost:3000` (порт задається у `.env`).
