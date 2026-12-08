@@ -1,12 +1,16 @@
+import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import express from 'express';
+import swaggerUi from 'swagger-ui-express';
+import YAML from 'yaml';
 import inventoryRouter from './inventory.js';
 import searchRouter from './search.js';
 import { methodNotAllowed, sendError } from './http.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const publicDir = path.join(__dirname, '..', 'public');
+const openapiDocument = YAML.parse(fs.readFileSync(path.join(__dirname, '..', 'openapi.yaml'), 'utf8'));
 
 export default function createApp({ photosDir }) {
   const app = express();
@@ -23,6 +27,9 @@ export default function createApp({ photosDir }) {
 
   app.use('/inventory', inventoryRouter);
   app.use('/search', searchRouter);
+
+  // Інтерактивна документація, побудована з того самого файлу openapi.yaml
+  app.use('/docs', swaggerUi.serve, swaggerUi.setup(openapiDocument));
 
   // Будь-який невідомий шлях
   app.use((req, res) => {
