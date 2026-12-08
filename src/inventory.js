@@ -2,12 +2,38 @@ import express from 'express';
 import db from './db.js';
 import { allowHtml, requireContentType, sendError, wantsHtml } from './http.js';
 import { detectImageType, removePhoto, savePhoto, uploadPhoto } from './photos.js';
-import { ITEM_COLUMNS, findUnknownFields, formatItem, validateDescription, validateName } from './utils.js';
+import {
+  ITEM_COLUMNS,
+  findUnknownFields,
+  formatItem,
+  parseId,
+  validateDescription,
+  validateName,
+} from './utils.js';
 import { itemPage } from './views.js';
 
 const router = express.Router();
 
+// Перевірка ідентифікатора в шляху для всіх маршрутів з :id
+router.param('id', (req, res, next, raw) => {
+  const id = parseId(raw);
+  if (id === null) {
+    return sendError(res, 400, `Ідентифікатор "${raw}" некоректний: очікується ціле число від 1.`);
+  }
+  req.itemId = id;
+  next();
+});
+
+function sendNotFound(res, id) {
+  return sendError(res, 404, `Річ з id ${id} не знайдено.`);
+}
+
 router.route('/')
+  // Перелік усіх речей
+  .get(async (req, res) => {
+    const rows = await db.any(`SELECT ${ITEM_COLUMNS} FROM items ORDER BY id`);
+    res.json(rows.map((row) => formatItem(row, req)));
+  })
   // Реєстрація нової речі (форма реєстрації або будь-який інший клієнт)
   .post(allowHtml, requireContentType('multipart/form-data'), uploadPhoto, async (req, res) => {
     const { photosDir } = req.app.locals;
@@ -57,6 +83,16 @@ router.route('/')
       return res.type('html').send(itemPage('Річ зареєстровано', item));
     }
     res.json(item);
+  });
+
+router.route('/:id')
+  // Інформація про одну річ
+  .get(async (req, res) => {
+    const row = await db.oneOrNone(`SELECT ${ITEM_COLUMNS} FROM items WHERE id = $1`, [req.itemId]);
+    if (!row) {
+      return sendNotFound(res, req.itemId);
+    }
+    res.json(formatItem(row, req));
   });
 
 export default router;
