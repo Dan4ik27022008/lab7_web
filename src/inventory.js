@@ -1,3 +1,4 @@
+import path from 'path';
 import express from 'express';
 import db from './db.js';
 import { allowHtml, requireContentType, sendError, wantsHtml } from './http.js';
@@ -144,6 +145,76 @@ router.route('/:id')
     }
     await removePhoto(req.app.locals.photosDir, row.photo_filename);
     res.status(204).end();
+  });
+
+router.route('/:id/photo')
+  // Саме фото: правильний Content-Type та inline, щоб браузер показав зображення
+  .get(async (req, res) => {
+    const row = await db.oneOrNone('SELECT photo_filename, photo_mime FROM items WHERE id = $1', [req.itemId]);
+    if (!row) {
+      return sendNotFound(res, req.itemId);
+    }
+    if (!row.photo_filename) {
+      return sendError(res, 404, `Фото для речі з id ${req.itemId} ще не завантажене.`, 'PHOTO_NOT_FOUND');
+    }
+
+    res.type(row.photo_mime);
+    res.set('Content-Disposition', `inline; filename="item-${req.itemId}${path.extname(row.photo_filename)}"`);
+    res.sendFile(row.photo_filename, { root: req.app.locals.photosDir }, (err) => {
+      if (err && !res.headersSent) {
+        sendError(res, 404, `Файл фото для речі з id ${req.itemId} відсутній на диску.`, 'PHOTO_NOT_FOUND');
+      }
+    });
+  })
+  // Заміна (або перше завантаження) фото
+  .put(requireContentType('multipart/form-data'), uploadPhoto, async (req, res) => {
+    const { photosDir } = req.app.locals;
+
+    const unknown = findUnknownFields(req.body ?? {}, []);
+    if (unknown.length > 0) {
+      return sendError(res, 400, `Невідомі поля: ${unknown.join(', ')}. Передайте лише файл у полі "photo".`);
+    }
+    if (!req.file) {
+      return sendError(res, 400, 'Файл фото обов\'язковий: передайте його в полі "photo".');
+    }
+    const type = detectImageType(req.file.buffer);
+    if (!type) {
+      return sendError(res, 415, 'Файл не є зображенням JPEG, PNG, GIF або WebP.');
+    }
+
+    // Спочатку записуємо новий файл, потім у транзакції замінюємо посилання на нього в базі
+    const filename = await savePhoto(photosDir, req.file.buffer, type.ext);
+    let previous;
+    try {
+      previous = await db.tx(async (t) => {
+        const current = await t.oneOrNone('SELECT photo_filename FROM items WHERE id = $1 FOR UPDATE', [req.itemId]);
+        if (!current) {
+          return null;
+        }
+        await t.none(
+          `UPDATE items
+           SET photo_filename = $2, photo_mime = $3, updated_at = NOW()
+           WHERE id = $1`,
+          [req.itemId, filename, type.mime]
+        );
+        return current;
+      });
+    } catch (err) {
+      await removePhoto(photosDir, filename);
+      throw err;
+    }
+
+    if (!previous) {
+      await removePhoto(photosDir, filename);
+      return sendNotFound(res, req.itemId);
+    }
+
+    // Старе фото більше ніде не використовується — видаляємо його з диска
+    if (previous.photo_filename) {
+      await removePhoto(photosDir, previous.photo_filename);
+      return res.status(204).end();
+    }
+    res.status(201).location(`/inventory/${req.itemId}/photo`).end();
   });
 
 export default router;
