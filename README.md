@@ -81,13 +81,14 @@ node main.js --host <address> --port <number> --dir <path>
 Колекція — у файлі [`collection.json`](collection.json) (імпорт: *Import* → файл).
 Адреса сервера задана один раз змінною колекції `baseUrl`. Файли для завантаження лежать у `test-data/`:
 у Postman (*Settings → General → Working directory*) вкажіть корінь репозиторію.
-Для кожної операції є успішні та помилкові запити з тестами коду стану. Папку
-«Ручна перевірка — 500» запускайте окремо після `docker compose stop db`.
+Папка «Автоматичні перевірки» містить для кожної операції успішні та помилкові запити з тестами
+коду стану; запускайте її цілою (*Run folder*), бо запити використовують `id`, створені на початку.
+Папку «Ручна перевірка — 500» запускайте окремо після `docker compose stop db`.
 
 Запуск без інтерфейсу Postman:
 
 ```bash
-npx newman run collection.json --working-dir .
+npx newman run collection.json --working-dir . --folder "Автоматичні перевірки"
 ```
 
 ## Структура проєкту
