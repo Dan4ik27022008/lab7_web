@@ -1,13 +1,43 @@
+import path from 'path';
+import { fileURLToPath } from 'url';
 import express from 'express';
+import inventoryRouter from './inventory.js';
+import { sendError } from './http.js';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const publicDir = path.join(__dirname, '..', 'public');
 
 export default function createApp({ photosDir }) {
   const app = express();
 
+  app.disable('x-powered-by');
   app.locals.photosDir = photosDir;
+
+  // HTML-форма віддається як окремий файл
+  app.get('/RegisterForm.html', (req, res) => {
+    res.sendFile('RegisterForm.html', { root: publicDir });
+  });
+
+  app.use('/inventory', inventoryRouter);
 
   // Будь-який невідомий шлях
   app.use((req, res) => {
-    res.status(404).json({ error: 'NOT_FOUND', message: 'Шлях не знайдено.' });
+    sendError(res, 404, `Шлях ${req.method} ${req.originalUrl} не знайдено.`);
+  });
+
+  // Централізована обробка помилок (Express 5 передає сюди і помилки async-обробників)
+  app.use((err, req, res, next) => {
+    if (res.headersSent) {
+      return next(err);
+    }
+    if (err.type === 'entity.parse.failed') {
+      return sendError(res, 400, 'Некоректний синтаксис JSON у тілі запиту.');
+    }
+    if (err.type === 'entity.too.large') {
+      return sendError(res, 413, 'Тіло запиту завелике (максимум 100 КБ).');
+    }
+    console.error(err);
+    sendError(res, 500, 'Внутрішня помилка сервера.');
   });
 
   return app;
