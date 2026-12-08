@@ -2,6 +2,7 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import express from 'express';
 import inventoryRouter from './inventory.js';
+import searchRouter from './search.js';
 import { sendError } from './http.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -13,12 +14,16 @@ export default function createApp({ photosDir }) {
   app.disable('x-powered-by');
   app.locals.photosDir = photosDir;
 
-  // HTML-форма віддається як окремий файл
+  // HTML-форми віддаються як окремі файли
   app.get('/RegisterForm.html', (req, res) => {
     res.sendFile('RegisterForm.html', { root: publicDir });
   });
+  app.get('/SearchForm.html', (req, res) => {
+    res.sendFile('SearchForm.html', { root: publicDir });
+  });
 
   app.use('/inventory', inventoryRouter);
+  app.use('/search', searchRouter);
 
   // Будь-який невідомий шлях
   app.use((req, res) => {
