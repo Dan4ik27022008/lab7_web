@@ -79,7 +79,8 @@ node main.js --host <address> --port <number> --dir <path>
 ## Тестування в Postman
 
 Колекція — у файлі [`collection.json`](collection.json) (імпорт: *Import* → файл).
-Адреса сервера задана один раз змінною колекції `baseUrl`. Файли для завантаження лежать у `test-data/`:
+Адреса сервера задана один раз змінною колекції `baseUrl`. Файли для завантаження лежать у `test-data/`
+(фото з Wikimedia Commons, джерела — у [`test-data/SOURCES.md`](test-data/SOURCES.md)):
 у Postman (*Settings → General → Working directory*) вкажіть корінь репозиторію.
 Папка «Автоматичні перевірки» містить для кожної операції успішні та помилкові запити з тестами
 коду стану; запускайте її цілою (*Run folder*), бо запити використовують `id`, створені на початку.
@@ -175,7 +176,7 @@ lab7_web/
 ```json
 {
   "id": 1,
-  "name": "Ноутбук Lenovo ThinkPad E14",
+  "name": "Ноутбук Lenovo ThinkPad T490",
   "description": "Аудиторія 205, інвентарний № 1012",
   "photo_url": "http://localhost:3000/inventory/1/photo",
   "created_at": "2026-12-08T17:30:00.000Z",
