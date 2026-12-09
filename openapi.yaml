@@ -74,8 +74,7 @@ paths:
       description: >
         Приймає дані форми реєстрації у форматі multipart/form-data. Назва обов'язкова, опис і фото — ні.
         Тип фото визначається за вмістом файлу (сигнатурою), а не за типом, який повідомив клієнт.
-        Якщо клієнт у заголовку Accept надає перевагу text/html (браузер після надсилання форми),
-        відповідь — HTML-сторінка з результатом; інакше — JSON.
+        Відповідь завжди у форматі JSON.
       operationId: createItem
       requestBody:
         required: true
@@ -111,9 +110,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Item'
-            text/html:
-              schema:
-                type: string
         '400':
           $ref: '#/components/responses/BadRequest'
         '405':
@@ -296,7 +292,7 @@ paths:
       description: >
         Обробник форми пошуку. Браузер надсилає поле include_photo лише тоді, коли прапорець увімкнено
         (значення "on"); для вимкненого прапорця поле відсутнє. Поле photo_url є у відповіді лише при
-        увімкненому прапорці. Якщо клієнт надає перевагу text/html — відповідь HTML-сторінкою.
+        увімкненому прапорці. Відповідь завжди у форматі JSON.
       operationId: searchItem
       requestBody:
         required: true
@@ -321,9 +317,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/Item'
-            text/html:
-              schema:
-                type: string
         '400':
           $ref: '#/components/responses/BadRequest'
         '404':
