@@ -88,7 +88,7 @@ paths:
                   type: string
                   minLength: 1
                   maxLength: 100
-                  example: Ноутбук Lenovo ThinkPad E14
+                  example: Ноутбук Lenovo ThinkPad T490
                 description:
                   type: string
                   maxLength: 2000
@@ -354,7 +354,7 @@ components:
           type: string
           minLength: 1
           maxLength: 100
-          example: Ноутбук Lenovo ThinkPad E14
+          example: Ноутбук Lenovo ThinkPad T490
         description:
           type: string
           maxLength: 2000
@@ -384,7 +384,7 @@ components:
           type: string
           minLength: 1
           maxLength: 100
-          example: Ноутбук Lenovo ThinkPad E14 Gen 5
+          example: Ноутбук Lenovo ThinkPad T490 (16 ГБ RAM)
         description:
           type: string
           maxLength: 2000

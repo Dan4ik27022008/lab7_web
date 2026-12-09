@@ -168,7 +168,7 @@
                   "formdata": [
                     {
                       "key": "name",
-                      "value": "Ноутбук Lenovo ThinkPad E14",
+                      "value": "Ноутбук Lenovo ThinkPad T490",
                       "type": "text"
                     },
                     {
@@ -661,7 +661,7 @@
                     "exec": [
                       "pm.test('Статус 200', () => pm.response.to.have.status(200));",
                       "const item = pm.response.json();",
-                      "pm.test('Назву змінено', () => pm.expect(item.name).to.eql('Ноутбук Lenovo ThinkPad E14 Gen 5'));",
+                      "pm.test('Назву змінено', () => pm.expect(item.name).to.eql('Ноутбук Lenovo ThinkPad T490 (16 ГБ RAM)'));",
                       "pm.test('updated_at >= created_at', () => pm.expect(new Date(item.updated_at) >= new Date(item.created_at)).to.be.true);"
                     ]
                   }
@@ -677,7 +677,7 @@
                 ],
                 "body": {
                   "mode": "raw",
-                  "raw": "{\n  \"name\": \"Ноутбук Lenovo ThinkPad E14 Gen 5\",\n  \"description\": \"Передано в аудиторію 301\"\n}",
+                  "raw": "{\n  \"name\": \"Ноутбук Lenovo ThinkPad T490 (16 ГБ RAM)\",\n  \"description\": \"Передано в аудиторію 301\"\n}",
                   "options": {
                     "raw": {
                       "language": "json"
