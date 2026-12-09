@@ -146,14 +146,14 @@ lab7_web/
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | Форма реєстрації | `GET /RegisterForm.html` | — | — | `200 OK`, `text/html` | `405` |
 | Форма пошуку | `GET /SearchForm.html` | — | — | `200 OK`, `text/html` | `405` |
-| Зареєструвати річ | `POST /inventory` | `multipart/form-data` | `name` — string, 1–100 символів, **обов'язкове**;<br>`description` — string, до 2000 символів, необов'язкове;<br>`photo` — файл JPEG/PNG/GIF/WebP до 5 МБ, необов'язкове | `201 Created`, заголовок `Location: /inventory/{id}`, тіло — `Item` (`application/json`; `text/html`, якщо клієнт надає перевагу HTML) | `400`, `405`, `413`, `415` |
+| Зареєструвати річ | `POST /inventory` | `multipart/form-data` | `name` — string, 1–100 символів, **обов'язкове**;<br>`description` — string, до 2000 символів, необов'язкове;<br>`photo` — файл JPEG/PNG/GIF/WebP до 5 МБ, необов'язкове | `201 Created`, заголовок `Location: /inventory/{id}`, тіло — `Item` (`application/json`) | `400`, `405`, `413`, `415` |
 | Перелік речей | `GET /inventory` | — | — | `200 OK`, `application/json`, масив `Item[]`, упорядкований за `id` | `405` |
 | Одна річ | `GET /inventory/{id}` | — | `id` у шляху — ціле число ≥ 1, обов'язковий | `200 OK`, `application/json`, `Item` | `400`, `404`, `405` |
 | Змінити назву та/або опис | `PATCH /inventory/{id}` | `application/json` | `id` у шляху;<br>`name` — string, 1–100 символів, необов'язкове;<br>`description` — string, до 2000 символів, необов'язкове;<br>потрібне хоча б одне з полів, інші поля заборонені | `200 OK`, `application/json`, оновлений `Item` | `400`, `404`, `405`, `413`, `415` |
 | Видалити річ | `DELETE /inventory/{id}` | — | `id` у шляху | `204 No Content`, без тіла | `400`, `404`, `405` |
 | Отримати фото | `GET /inventory/{id}/photo` | — | `id` у шляху | `200 OK`, `image/jpeg` \| `image/png` \| `image/gif` \| `image/webp`, `Content-Disposition: inline` | `400`, `404`, `405` |
 | Замінити фото | `PUT /inventory/{id}/photo` | `multipart/form-data` | `id` у шляху;<br>`photo` — файл JPEG/PNG/GIF/WebP до 5 МБ, **обов'язкове** | `201 Created` + `Location: /inventory/{id}/photo`, якщо фото ще не було;<br>`204 No Content`, якщо фото замінено | `400`, `404`, `405`, `413`, `415` |
-| Знайти річ за id | `POST /search` | `application/x-www-form-urlencoded` | `id` — ціле число ≥ 1, **обов'язкове**;<br>`include_photo` — прапорець: `on` (або `true`, `1`) — увімкнено, поле відсутнє — вимкнено | `200 OK`, `Item`; поле `photo_url` є лише при увімкненому прапорці (`application/json`; `text/html`, якщо клієнт надає перевагу HTML) | `400`, `404`, `405`, `415` |
+| Знайти річ за id | `POST /search` | `application/x-www-form-urlencoded` | `id` — ціле число ≥ 1, **обов'язкове**;<br>`include_photo` — прапорець: `on` (або `true`, `1`) — увімкнено, поле відсутнє — вимкнено | `200 OK`, `Item`; поле `photo_url` є лише при увімкненому прапорці (`application/json`) | `400`, `404`, `405`, `415` |
 | Документація | `GET /docs` | — | — | `200 OK`, `text/html` (Swagger UI) | — |
 
 Крім перелічених, кожна операція, що звертається до бази даних, може повернути `500 Internal Server Error`.
