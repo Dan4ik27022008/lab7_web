@@ -1,7 +1,7 @@
 import path from 'path';
 import express from 'express';
 import db from './db.js';
-import { allowHtml, methodNotAllowed, requireContentType, sendError, wantsHtml } from './http.js';
+import { methodNotAllowed, requireContentType, sendError } from './http.js';
 import { detectImageType, removePhoto, savePhoto, uploadPhoto } from './photos.js';
 import {
   ITEM_COLUMNS,
@@ -11,7 +11,6 @@ import {
   validateDescription,
   validateName,
 } from './utils.js';
-import { itemPage } from './views.js';
 
 const router = express.Router();
 
@@ -36,7 +35,7 @@ router.route('/')
     res.json(rows.map((row) => formatItem(row, req)));
   })
   // Реєстрація нової речі (форма реєстрації або будь-який інший клієнт)
-  .post(allowHtml, requireContentType('multipart/form-data'), uploadPhoto, async (req, res) => {
+  .post(requireContentType('multipart/form-data'), uploadPhoto, async (req, res) => {
     const { photosDir } = req.app.locals;
     const body = req.body ?? {};
 
@@ -78,12 +77,7 @@ router.route('/')
       throw err;
     }
 
-    const item = formatItem(row, req);
-    res.status(201).location(`/inventory/${row.id}`);
-    if (wantsHtml(req, res)) {
-      return res.type('html').send(itemPage('Річ зареєстровано', item));
-    }
-    res.json(item);
+    res.status(201).location(`/inventory/${row.id}`).json(formatItem(row, req));
   })
   .all(methodNotAllowed('GET, HEAD, POST'));
 

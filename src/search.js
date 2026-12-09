@@ -1,8 +1,7 @@
 import express from 'express';
 import db from './db.js';
-import { allowHtml, methodNotAllowed, requireContentType, sendError, wantsHtml } from './http.js';
+import { methodNotAllowed, requireContentType, sendError } from './http.js';
 import { ITEM_COLUMNS, formatItem, parseId } from './utils.js';
-import { itemPage } from './views.js';
 
 const router = express.Router();
 
@@ -12,7 +11,6 @@ const CHECKED_VALUES = ['on', 'true', '1'];
 router.route('/')
   // Пошук речі за ідентифікатором (форма пошуку)
   .post(
-    allowHtml,
     requireContentType('application/x-www-form-urlencoded'),
     express.urlencoded({ extended: false }),
     async (req, res) => {
@@ -31,11 +29,7 @@ router.route('/')
         return sendError(res, 404, `Річ з id ${id} не знайдено.`);
       }
 
-      const item = formatItem(row, req, { withPhoto: includePhoto });
-      if (wantsHtml(req, res)) {
-        return res.type('html').send(itemPage('Результат пошуку', item));
-      }
-      res.json(item);
+      res.json(formatItem(row, req, { withPhoto: includePhoto }));
     }
   )
   .all(methodNotAllowed('POST'));

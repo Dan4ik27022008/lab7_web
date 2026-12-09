@@ -107,8 +107,7 @@ lab7_web/
 │   ├── inventory.js      # маршрути /inventory, /inventory/{id}, /inventory/{id}/photo
 │   ├── photos.js         # multer, перевірка сигнатури зображення, запис і видалення файлів
 │   ├── search.js         # маршрут /search
-│   ├── utils.js          # перевірка id і полів, формування JSON речі
-│   └── views.js          # HTML-сторінки з результатом для браузера
+│   └── utils.js          # перевірка id і полів, формування JSON речі
 ├── test-data/            # файли для колекції Postman
 ├── .dockerignore
 ├── .env.sample           # зразок .env з несправжніми значеннями

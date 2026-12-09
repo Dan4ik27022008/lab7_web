@@ -1,5 +1,3 @@
-import { errorPage } from './views.js';
-
 const ERROR_CODES = {
   400: 'BAD_REQUEST',
   404: 'NOT_FOUND',
@@ -9,29 +7,9 @@ const ERROR_CODES = {
   500: 'INTERNAL_SERVER_ERROR',
 };
 
-// Чи відповідати HTML-сторінкою: лише на маршрутах, куди надсилають форми,
-// і лише якщо клієнт (браузер) у заголовку Accept надає перевагу text/html
-export function wantsHtml(req, res) {
-  if (!res.locals.htmlAllowed) {
-    return false;
-  }
-  res.vary('Accept');
-  return req.accepts(['json', 'html']) === 'html';
-}
-
-// Middleware для маршрутів, що приймають дані з HTML-форм
-export function allowHtml(req, res, next) {
-  res.locals.htmlAllowed = true;
-  next();
-}
-
 // Єдиний формат відповіді з помилкою для всіх операцій
 export function sendError(res, status, message, error = ERROR_CODES[status]) {
-  res.status(status);
-  if (wantsHtml(res.req, res)) {
-    return res.type('html').send(errorPage(status, message));
-  }
-  return res.json({ error, message });
+  return res.status(status).json({ error, message });
 }
 
 // Обробник для існуючого шляху з непідтримуваним методом
